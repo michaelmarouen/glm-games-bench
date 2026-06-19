@@ -2,90 +2,64 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Bench agents de code — 3 jeux Python → WASM</title>
+<title>Bench : agents de code 100% locaux → jeux Python (WASM)</title>
 <style>
-:root{--bg:#0a0e14;--card:#141a23;--bd:#232c3a;--tx:#e6edf3;--mut:#8b98a8;--acc:#4c8dff;--ok:#3fb950;--glm:#a371f7;--claw:#f0883e;--fail:#6e7681}
+:root{--bg:#0a0e14;--card:#141a23;--bd:#232c3a;--tx:#e6edf3;--mut:#8b98a8;--acc:#4c8dff;--ok:#3fb950;--glm:#a371f7;--claw:#f0883e;--fail:#f85149}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,sans-serif;background:linear-gradient(180deg,#0a0e14,#0d131c);color:var(--tx);min-height:100vh}
-.wrap{max-width:1080px;margin:0 auto;padding:30px 18px 80px}
-h1{font-size:1.7rem;margin:0 0 4px;letter-spacing:-.5px}
-.sub{color:var(--mut);font-size:.95rem;margin:0 0 8px}
-.ctx{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px 18px;margin:18px 0 26px;font-size:.9rem;line-height:1.6;color:#c4d0de}
+.wrap{max-width:980px;margin:0 auto;padding:30px 18px 80px}
+h1{font-size:1.6rem;margin:0 0 4px;letter-spacing:-.5px}
+.sub{color:var(--mut);font-size:.95rem;margin:0 0 18px}
+.ctx{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px 18px;margin:18px 0;font-size:.9rem;line-height:1.6;color:#c4d0de}
 .ctx b{color:var(--tx)}
-.legend{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 0;font-size:.82rem}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:20px;font-weight:600}
-.p-glm{background:rgba(163,113,247,.16);color:var(--glm)}.p-claw{background:rgba(240,136,62,.16);color:var(--claw)}
-.game{margin:0 0 34px}
-.gh{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;border-bottom:1px solid var(--bd);padding-bottom:8px}
-.gh h2{font-size:1.25rem;margin:0}.gh .gd{color:var(--mut);font-size:.85rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.b{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.b .cfg{font-weight:700;font-size:.95rem}
-.b .meta{color:var(--mut);font-size:.8rem;line-height:1.5}
-.b .meta b{color:#c4d0de;font-weight:600}
-.play{margin-top:auto;display:inline-block;text-align:center;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;padding:10px;border-radius:9px;font-size:.95rem;transition:filter .15s}
-.play:hover{filter:brightness(1.15)}
-.play.dis{background:#21262d;color:var(--fail);pointer-events:none}
-.tag{font-size:.7rem;padding:2px 8px;border-radius:6px;font-weight:700;align-self:flex-start}
-.t-ok{background:rgba(63,185,80,.16);color:var(--ok)}.t-slow{background:rgba(240,136,62,.16);color:var(--claw)}.t-fail{background:rgba(110,118,129,.2);color:var(--fail)}
-.foot{color:var(--mut);font-size:.82rem;margin-top:30px;border-top:1px solid var(--bd);padding-top:14px;line-height:1.6}
+.star{background:linear-gradient(135deg,rgba(63,185,80,.12),rgba(76,141,255,.08));border:1px solid rgba(63,185,80,.4);border-radius:14px;padding:20px;margin:22px 0}
+.star h2{margin:0 0 6px;font-size:1.25rem;color:var(--ok)}
+.star .m{color:var(--mut);font-size:.85rem;margin:0 0 14px;line-height:1.5}
+.note{background:rgba(76,141,255,.1);border:1px solid rgba(76,141,255,.35);border-radius:8px;padding:9px 12px;font-size:.83rem;color:#9cc2ff;margin:0 0 14px}
+.play{display:inline-block;background:var(--ok);color:#06210f;text-decoration:none;font-weight:800;padding:12px 26px;border-radius:9px;font-size:1rem}
+.play:hover{filter:brightness(1.1)}
+h3{font-size:1rem;margin:28px 0 10px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;font-size:.8rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem;background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--bd)}
+th{color:var(--mut);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.4px}
+tr:last-child td{border-bottom:none}
+.b-glm{color:var(--glm);font-weight:700}.b-claw{color:var(--claw);font-weight:700}
+.v-ok{color:var(--ok);font-weight:700}.v-fail{color:var(--fail);font-weight:600}
+.foot{color:var(--mut);font-size:.84rem;margin-top:26px;border-top:1px solid var(--bd);padding-top:14px;line-height:1.7}
 </style></head>
 <body><div class="wrap">
-<h1>🎮 Bench : agents de code locaux → 3 jeux Python jouables</h1>
-<p class="sub">Même spec pour chaque config · Python + pygame-ce compilé en WASM (jouable navigateur via pygbag)</p>
+<h1>🎮 Bench : agents de code <b>100% locaux</b> → jeux Python jouables</h1>
+<p class="sub">GLM-4.7-Flash (quant IQ3) sur 1× RTX 5070 Ti 16GB · ~4 tokens/s · zéro cloud · compilé en WASM via pygbag</p>
 
 <div class="ctx">
-<b>Le test.</b> Faire implémenter 3 jeux (Tower Defense, Roguelike, Platformer) par différentes configs d'agents de code <b>100% locaux</b> (aucun cloud), tournant sur un RTX 5070 Ti 16GB. But : comparer la qualité et la vitesse selon le harnais.
-<div class="legend">
-<span class="pill p-glm">GLM-direct</span> = le modèle <b>GLM-4.7-Flash</b> (local, llama.cpp) génère le jeu en un coup.
-<span class="pill p-claw">claw+GLM</span> = l'agent <b>claw-code</b> (édite/écrit les fichiers) piloté par GLM.
-</div>
+<b>Le test.</b> Faire générer 3 jeux Python « avancés » (Tower Defense, Roguelike, Platformer) par des agents de code <b>tournant entièrement en local</b>, puis compiler chaque jeu en WebAssembly pour le jouer dans le navigateur.
+2 configs comparées : <span class="b-glm">GLM-direct</span> (le modèle écrit le jeu d'un coup) et <span class="b-claw">claw+GLM</span> (l'agent claw-code édite les fichiers, piloté par GLM).
 </div>
 
-<div id="games"></div>
-
-<p class="foot" id="foot"></p>
+<div class="star">
+<h2>✅ Tower Defense — GLM-direct (jouable)</h2>
+<p class="m">Grille, vagues d'ennemis, 3 tourelles, économie d'or, vies. Généré en ~6 min, 13 K caractères. <b>Vérifié en navigateur : tourne et se joue.</b></p>
+<div class="note">⏳ Chargement ~20-30 s (le navigateur télécharge Python+pygame en WASM, écran noir au début = normal). Puis <b>CLIC sur le jeu pour démarrer</b>, touches 1/2/3 = tourelles, clic = poser.</div>
+<a class="play" href="./games/td_config3_glm/index.html" target="_blank">▶ Jouer à Tower Defense</a>
 </div>
-<script>
-// build folder -> served WASM. status: ok|slow|fail
-const DATA = {
-  "Tower Defense": {
-    desc: "grille, vagues, 3 tourelles, économie, pathfinding",
-    builds: [
-      {cfg:"GLM-direct", kind:"glm", dir:"td_config3_glm", status:"ok", gen:"6min", chars:13067, note:"généré en un coup"},
-      {cfg:"claw+GLM", kind:"claw", dir:"td_config1_clawglm", status:"ok", gen:"~25min", chars:11601, note:"agent agentic, +riche"},
-    ]},
-  "Roguelike": {
-    desc: "donjon procédural, tour-par-tour, FOV, combat, étages",
-    builds: [
-      {cfg:"GLM-direct", kind:"glm", dir:"roguelike_glm", status:"ok", gen:"7min", chars:12074, note:""},
-      {cfg:"claw+GLM", kind:"claw", dir:null, status:"fail", gen:"timeout", chars:0, note:"trop lent à 4 tok/s (>50min)"},
-    ]},
-  "Platformer": {
-    desc: "gravité/saut delta-time, plateformes, ennemis, collectibles, parallax",
-    builds: [
-      {cfg:"GLM-direct", kind:"glm", dir:"platformer_glm", status:"ok", gen:"7min", chars:11256, note:""},
-      {cfg:"claw+GLM", kind:"claw", dir:"platformer_clawglm", status:"ok", gen:"~30min", chars:14651, note:"agent agentic"},
-    ]},
-};
-const TAG = {ok:["t-ok","jouable ✓"], slow:["t-slow","lent"], fail:["t-fail","échec"]};
-const g = document.getElementById("games");
-for (const [game, info] of Object.entries(DATA)) {
-  const sec = document.createElement("div"); sec.className="game";
-  sec.innerHTML = `<div class="gh"><h2>${game}</h2><span class="gd">${info.desc}</span></div>`;
-  const grid = document.createElement("div"); grid.className="grid";
-  for (const b of info.builds) {
-    const [tc,tl] = TAG[b.status];
-    const playable = b.status!=="fail" && b.dir;
-    grid.innerHTML += `<div class="b">
-      <span class="tag ${tc}">${tl}</span>
-      <span class="cfg" style="color:${b.kind==='glm'?'var(--glm)':'var(--claw)'}">${b.cfg}</span>
-      <span class="meta">génération : <b>${b.gen}</b>${b.chars?` · <b>${b.chars}</b> chars`:''}${b.note?`<br>${b.note}`:''}</span>
-      <a class="play ${playable?'':'dis'}" ${playable?`href="./games/${b.dir}/index.html" target="_blank"`:''}>${playable?'▶ Jouer':'indisponible'}</a>
-    </div>`;
-  }
-  sec.appendChild(grid); g.appendChild(sec);
-}
-document.getElementById("foot").innerHTML =
-  "Verdict : <b>GLM-direct</b> = fiable et rapide (6-7min/jeu). <b>claw+GLM</b> = produit du code plus riche mais 4-5× plus lent (GLM à ~4 tok/s + tours agentic), timeout sur les gros jeux. " +
-  "Tout local, zéro cloud, sur un seul GPU 16GB.";
-</script></body></html>
+
+<h3>Résultat complet — testé en navigateur réel</h3>
+<table>
+<thead><tr><th>Jeu</th><th>Config</th><th>Build WASM</th><th>Runtime (navigateur)</th></tr></thead>
+<tbody>
+<tr><td>Tower Defense</td><td class="b-glm">GLM-direct</td><td>✅</td><td class="v-ok">✅ jouable</td></tr>
+<tr><td>Tower Defense</td><td class="b-claw">claw+GLM</td><td>✅</td><td class="v-fail">✘ freeze au lancement</td></tr>
+<tr><td>Roguelike</td><td class="b-glm">GLM-direct</td><td>✅</td><td class="v-fail">✘ boucle infinie (boot)</td></tr>
+<tr><td>Platformer</td><td class="b-glm">GLM-direct</td><td>✅</td><td class="v-fail">✘ freeze au lancement</td></tr>
+<tr><td>Platformer</td><td class="b-claw">claw+GLM</td><td>✅</td><td class="v-fail">✘ freeze au lancement</td></tr>
+<tr><td>Roguelike</td><td class="b-claw">claw+GLM</td><td>—</td><td class="v-fail">✘ timeout génération (>50 min)</td></tr>
+</tbody>
+</table>
+
+<p class="foot">
+<b>Verdict.</b> Sur 5 jeux compilés, <b>1 seul tourne réellement</b> (Tower Defense GLM-direct). Les autres <b>compilent et se buildent en WASM</b> mais <b>plantent ou freezent au runtime</b> — boucles bloquantes, bugs d'indices, init non-terminante dans le code généré.
+<br><br>
+<b>Apprentissage.</b> Un modèle de code <b>local à ~4 tok/s en quant IQ3</b> sait produire du code qui <i>compile</i>, mais pas (de façon fiable) un jeu « avancé » <i>jouable</i> du premier coup. Le harnais agentique (claw) n'améliore pas le taux de réussite et coûte 4-5× plus de temps. Pour ce type de tâche, un modèle local de cette taille n'est pas suffisant — il faudrait un modèle plus gros/rapide ou un cloud.
+<br><br>
+<span style="color:#6e7681">Bench honnête : chaque jeu a été ouvert dans un vrai navigateur, pas seulement « buildé ». Tout local, aucun appel cloud.</span>
+</p>
+</div></body></html>
